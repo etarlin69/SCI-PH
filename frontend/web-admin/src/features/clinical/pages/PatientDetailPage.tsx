@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
+import { MailPlus } from 'lucide-react';
 import { Permissions, useAuth } from '../../../auth';
 import { Card, ErrorState, LoadingSpinner, PageHeader } from '../../../components/shared';
 import { clinicalApi, describeError } from '../api';
@@ -19,6 +20,7 @@ export function PatientDetailPage() {
     const auth = useAuth();
     const canManageBiometrics = auth.can(Permissions.Biometrics.Manage);
     const canVerifyFace = auth.can(Permissions.Patients.Identify);
+    const canInvite = auth.can(Permissions.Accounts.InvitePatient);
     const [state, setState] = useState<State>({ status: 'loading' });
 
     useEffect(() => {
@@ -35,7 +37,21 @@ export function PatientDetailPage() {
 
     return (
         <div className="flex flex-col gap-5">
-            <PageHeader title="Paciente" back={{ to: '/hospital/pacientes', label: 'Volver a pacientes' }} />
+            <PageHeader
+                title="Paciente"
+                back={{ to: '/hospital/pacientes', label: 'Volver a pacientes' }}
+                actions={
+                    canInvite && state.status === 'ready' ? (
+                        <Link
+                            to={`/admin/invitaciones?patientId=${encodeURIComponent(state.patient.id)}`}
+                            className="inline-flex h-10 items-center gap-2 rounded-lg border border-line-strong bg-white px-4 text-sm font-semibold text-ink no-underline hover:bg-surface-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+                        >
+                            <MailPlus size={16} aria-hidden="true" />
+                            Invitar a la app SCI-PH
+                        </Link>
+                    ) : undefined
+                }
+            />
             {state.status === 'loading' && <LoadingSpinner label="Cargando paciente…" />}
             {state.status === 'error' && <ErrorState title="No se pudo cargar el paciente." message={state.error} />}
             {state.status === 'ready' && (

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Info } from 'lucide-react';
 import { INVITABLE_STAFF_ROLES, Permissions, ROLE_LABELS, roleLabel, useAuth } from '../../../auth';
 import { Badge, Button, Card, ConfirmDialog, FormError, Input, PageHeader, Select, Table, useToast, type Column } from '../../../components/shared';
@@ -178,7 +179,9 @@ function InviteStaffForm({ onIssued }: { onIssued: (inv: InvitationSummary) => v
 
 function InvitePatientForm({ onIssued }: { onIssued: (inv: InvitationSummary) => void }) {
   const toast = useToast();
-  const [patientId, setPatientId] = useState('');
+  // Desde el detalle del paciente se llega con ?patientId=… (solo rellena el campo; el envío sigue siendo manual).
+  const [searchParams] = useSearchParams();
+  const [patientId, setPatientId] = useState(() => searchParams.get('patientId') ?? '');
   const [touched, setTouched] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
