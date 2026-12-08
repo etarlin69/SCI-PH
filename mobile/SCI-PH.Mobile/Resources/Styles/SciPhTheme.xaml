@@ -17,6 +17,11 @@
     <Color x:Key="SciWarningBg">#FDF0E1</Color>
     <Color x:Key="SciDanger">#B42318</Color>
     <Color x:Key="SciDangerBg">#FDECEA</Color>
+    <!-- Semánticos adicionales (mismos valores que info/neutral de la web) -->
+    <Color x:Key="SciInfo">#174A84</Color>
+    <Color x:Key="SciInfoBg">#E8F1FB</Color>
+    <Color x:Key="SciNeutral">#4A5563</Color>
+    <Color x:Key="SciNeutralBg">#EEF0F2</Color>
 
     <!-- ===== Páginas ===== -->
     <Style x:Key="SciPage" TargetType="ContentPage">
@@ -106,7 +111,50 @@
         <Setter Property="HeightRequest" Value="50" />
     </Style>
 
+    <!-- Acción destructiva: contorno rojo, nunca igual a "Volver" o a la acción principal -->
+    <Style x:Key="SciDangerButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{StaticResource SciSurface}" />
+        <Setter Property="TextColor" Value="{StaticResource SciDanger}" />
+        <Setter Property="BorderColor" Value="{StaticResource SciDanger}" />
+        <Setter Property="BorderWidth" Value="1" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="HeightRequest" Value="50" />
+    </Style>
+
+    <!-- ===== Avisos de estado (color + texto; nunca solo color) ===== -->
+    <Style x:Key="SciAlertWarning" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource SciWarningBg}" />
+        <Setter Property="Stroke" Value="{StaticResource SciWarning}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 10" />
+        <Setter Property="Padding" Value="12,10" />
+    </Style>
+
+    <Style x:Key="SciAlertSuccess" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource SciSuccessBg}" />
+        <Setter Property="Stroke" Value="{StaticResource SciSuccess}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 10" />
+        <Setter Property="Padding" Value="12,10" />
+    </Style>
+
+    <Style x:Key="SciAlertInfo" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource SciInfoBg}" />
+        <Setter Property="Stroke" Value="{StaticResource SciInfo}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 10" />
+        <Setter Property="Padding" Value="12,10" />
+    </Style>
+
     <!-- ===== Badges (pills) ===== -->
+    <Style x:Key="SciBadgeInfo" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource SciInfoBg}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 8" />
+        <Setter Property="Padding" Value="10,4" />
+    </Style>
+
     <Style x:Key="SciBadgeSuccess" TargetType="Border">
         <Setter Property="BackgroundColor" Value="{StaticResource SciSuccessBg}" />
         <Setter Property="StrokeThickness" Value="0" />

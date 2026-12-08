@@ -26,7 +26,8 @@
                 <Button Text="Nueva emergencia"
                         AutomationId="NewEmergency"
                         Command="{Binding NewEmergencyCommand}"
-                        Style="{StaticResource SciPrimaryButton}" />
+                        Style="{StaticResource SciPrimaryButton}"
+                        HeightRequest="58" FontSize="17" />
 
                 <!-- Emergencias activas -->
                 <VerticalStackLayout Spacing="10">
@@ -48,9 +49,14 @@
 
                     <!-- Vacía -->
                     <Border Style="{StaticResource SciCard}" IsVisible="{Binding IsEmpty}">
-                        <Label Text="No tienes emergencias activas."
-                               Style="{StaticResource SciSubtitle}"
-                               HorizontalTextAlignment="Center" />
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="No tienes emergencias activas"
+                                   TextColor="{StaticResource SciText}" FontAttributes="Bold" FontSize="15"
+                                   HorizontalTextAlignment="Center" />
+                            <Label Text="Cuando inicies una emergencia aparecerá aquí para retomarla."
+                                   Style="{StaticResource SciSubtitle}"
+                                   HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
                     </Border>
 
                     <!-- Lista -->
@@ -65,6 +71,8 @@
                                             CommandParameter="{Binding .}" />
                                     </Border.GestureRecognizers>
                                     <VerticalStackLayout Spacing="6">
+                                        <Label Text="Paciente no identificado (NN)" IsVisible="{Binding Identity.IsUnidentified}"
+                                               TextColor="{StaticResource SciWarning}" FontAttributes="Bold" FontSize="12" />
                                         <Label Text="{Binding Identity.Primary}"
                                                TextColor="{StaticResource SciText}"
                                                FontAttributes="Bold" FontSize="16"
@@ -80,8 +88,8 @@
                                         <HorizontalStackLayout Spacing="8">
                                             <Label Text="{Binding StartedText}" TextColor="{StaticResource SciTextMuted}" FontSize="13"
                                                    VerticalOptions="Center" />
-                                            <Border Style="{StaticResource SciBadgeSuccess}">
-                                                <Label Text="{Binding StatusText}" TextColor="{StaticResource SciSuccess}"
+                                            <Border Style="{StaticResource SciBadgeInfo}">
+                                                <Label Text="{Binding StatusText}" TextColor="{StaticResource SciInfo}"
                                                        FontAttributes="Bold" FontSize="12" />
                                             </Border>
                                             <Border Style="{StaticResource SciBadgeWarning}" IsVisible="{Binding HasTransfer}">

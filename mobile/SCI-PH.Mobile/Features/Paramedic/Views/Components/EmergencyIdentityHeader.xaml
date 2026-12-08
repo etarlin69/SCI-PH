@@ -13,21 +13,36 @@
              x:DataType="vm:EmergencyWorkflowViewModel">
 
     <Border Style="{StaticResource SciCard}" Padding="14,10" AutomationId="EmergencyIdentityHeader">
-        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="2">
+        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="2">
             <Label Text="Emergencia en curso" TextColor="{StaticResource SciTextMuted}" FontSize="12" VerticalOptions="Center" />
             <VerticalStackLayout Grid.Row="1" Grid.ColumnSpan="2" Spacing="2">
                 <Label Text="{Binding Identity.Primary, FallbackValue='Cargando emergencia…', TargetNullValue='Cargando emergencia…'}"
                        AutomationId="EmergencyIdentityPrimary"
                        TextColor="{StaticResource SciText}"
-                       FontAttributes="Bold" FontSize="14"
+                       FontAttributes="Bold" FontSize="16"
                        LineBreakMode="CharacterWrap" />
-                <Label Text="{Binding Identity.Secondary}"
+                <Label Text="{Binding Identity.Secondary, StringFormat='Código NN original: {0}'}"
                        AutomationId="EmergencyIdentitySecondary"
                        IsVisible="{Binding Identity.HasSecondary, FallbackValue=False}"
                        TextColor="{StaticResource SciTextMuted}"
                        FontSize="12"
                        LineBreakMode="CharacterWrap" />
             </VerticalStackLayout>
+            <!-- Estado de identidad: imposible de pasar por alto (color + texto) -->
+            <Border Grid.Row="2" Grid.ColumnSpan="2" Margin="0,8,0,0"
+                    Style="{StaticResource SciAlertWarning}" Padding="10,6"
+                    IsVisible="{Binding Identity.IsUnidentified, FallbackValue=False}"
+                    AutomationId="EmergencyIdentityUnidentified">
+                <Label Text="⚠ Paciente no identificado (NN)" TextColor="{StaticResource SciWarning}"
+                       FontAttributes="Bold" FontSize="13" />
+            </Border>
+            <Border Grid.Row="2" Grid.ColumnSpan="2" Margin="0,8,0,0"
+                    Style="{StaticResource SciAlertSuccess}" Padding="10,6"
+                    IsVisible="{Binding Identity.IsIdentified, FallbackValue=False}"
+                    AutomationId="EmergencyIdentityConfirmed">
+                <Label Text="✓ Identidad confirmada" TextColor="{StaticResource SciSuccess}"
+                       FontAttributes="Bold" FontSize="13" />
+            </Border>
             <Button Grid.Column="1"
                     Text="Inicio"
                     AutomationId="EmergencyGoHome"

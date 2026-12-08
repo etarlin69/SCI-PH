@@ -94,6 +94,10 @@ public static class ParamedicMessages
 
     public const string TransferCancelled = "Traslado cancelado. Puedes solicitar otro destino.";
 
+    public const string TransferCancelConfirmTitle = "¿Cancelar el traslado?";
+
+    public const string TransferCancelConfirmMessage = "El hospital de destino dejará de esperar este caso. La emergencia sigue abierta y podrás solicitar otro destino.";
+
     /// <summary>La emergencia ya la recibió el hospital: el traslado queda solo de lectura.</summary>
     public const string TransferHandedOff = "El caso ya fue recibido por el hospital. La atención prehospitalaria ha finalizado.";
 

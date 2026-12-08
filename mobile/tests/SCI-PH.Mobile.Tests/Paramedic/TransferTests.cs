@@ -141,6 +141,30 @@ public class TransferTests
         Assert.Equal("Centro Norte", vm.Transfer.Destination.Name);
     }
 
+    // Cancelar es destructivo: con el diálogo disponible se pide confirmación y "Volver" no toca el traslado.
+    [Fact]
+    public async Task CancellingAskForConfirmationAndDecliningKeepsTheTransfer()
+    {
+        var dialogs = new FakeDialogs { ConfirmResult = false };
+        var vm = new TransferViewModel(Service(), new HttpParamedicCatalogService(_bff.Client()), _navigator, dialogs) { EmergencyId = _emergencyId };
+        await vm.LoadCommand.ExecuteAsync(null);
+        vm.SelectedDestination = vm.Destinations.Single(d => d.Id == FakeTransferBff.Central);
+        await vm.RequestCommand.ExecuteAsync(null);
+        var transfer = vm.Transfer!.Id;
+
+        await vm.CancelCommand.ExecuteAsync(null);
+
+        Assert.Equal([ParamedicMessages.TransferCancelConfirmTitle], dialogs.Confirmations);
+        Assert.DoesNotContain($"POST /api/mobile/emergencies/{_emergencyId}/transfers/{transfer}/cancel", _bff.Paths);
+        Assert.True(vm.IsRequested);
+
+        dialogs.ConfirmResult = true;
+        await vm.CancelCommand.ExecuteAsync(null);
+
+        Assert.Equal("Cancelled", _bff.StatusOf(transfer));
+        Assert.True(vm.HasNoTransfer);
+    }
+
     [Fact]
     public async Task CancellingAnInTransitTransferAndRepeatingTheCancelIsSafe()
     {
