@@ -18,11 +18,11 @@ export interface BadgeProps {
 
 const TONES: Record<BadgeTone, string> = {
   success: 'bg-success-50 text-success-600',
-  info: 'bg-primary-100 text-primary-600',
+  info: 'bg-info-50 text-info-700',
   warning: 'bg-warning-50 text-warning-700',
   danger: 'bg-danger-50 text-danger-text',
-  neutral: 'bg-[#EEF0F2] text-[#4A5563]',
-  accent: 'bg-[#F1ECF8] text-[#553D84]',
+  neutral: 'bg-neutral-50 text-neutral-600',
+  accent: 'bg-accent-50 text-accent-700',
 };
 
 export function Badge({ tone = 'neutral', dot = true, children, className }: BadgeProps) {
