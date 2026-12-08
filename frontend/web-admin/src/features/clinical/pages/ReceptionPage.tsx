@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Permissions, useAuth } from '../../../auth';
 import { useNavigate } from 'react-router-dom';
-import { Search, UserPlus, UserX, X } from 'lucide-react';
-import { Button, Card, EmptyState, ErrorState, Input, LoadingSpinner, Select, Textarea } from '../../../components/shared';
+import { Search, SearchX, UserPlus, UserX, X } from 'lucide-react';
+import { AlertBanner, Button, Card, PageHeader, EmptyState, ErrorState, Input, LoadingSpinner, Select, Textarea } from '../../../components/shared';
 import { clinicalApi, describeError } from '../api';
 import { AdmissionsPanel } from '../components/AdmissionsPanel';
 import { ClinicSelector } from '../components/ClinicSelector';
@@ -123,15 +123,11 @@ export function ReceptionPage() {
 
     return (
         <div className="flex flex-col gap-5">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                    <h1 className="m-0 text-2xl font-bold text-ink">Recepción</h1>
-                    <p className="m-0 mt-1 text-sm text-ink-muted">
-                        Identifica al paciente o abre una atención NN, y recibe los traslados entrantes.
-                    </p>
-                </div>
-                <ClinicSelector />
-            </div>
+            <PageHeader
+                title="Recepción"
+                description="Busca o registra al paciente, abre su atención y recibe los traslados entrantes."
+                actions={<ClinicSelector />}
+            />
 
             {created && (
                 <p role="status" className="m-0 flex items-start justify-between gap-3 rounded-lg bg-success-50 px-3 py-2 text-sm text-success-700">
@@ -150,43 +146,32 @@ export function ReceptionPage() {
             )}
 
             <div className="grid gap-5 xl:grid-cols-2">
-                <Card title={identifying ? 'Identificar atención NN' : 'Nueva atención'}>
+                <Card
+                    title={identifying ? 'Identificar atención NN' : 'Nueva atención'}
+                    subtitle={identifying ? undefined : 'Busca primero al paciente; si no existe, regístralo. Si no puede identificarse, abre una atención NN.'}
+                >
                     <div className="flex flex-col gap-4">
-                        {identifying ? (
-                            <div className="flex flex-col gap-2 rounded-lg bg-warning-50 px-3 py-2 text-[13px] text-warning-700 sm:flex-row sm:items-center sm:justify-between">
-                                <span>
-                                    Busca al paciente real y asígnalo a la atención{' '}
-                                    <span className="font-mono">{shortTemporaryCode(identifying.temporaryPatientCode ?? '')}</span>. El código NN se
-                                    conserva como historial.
-                                </span>
-                                <Button size="sm" variant="secondary" onClick={() => setIdentifying(null)}>
-                                    Cancelar
-                                </Button>
-                            </div>
-                        ) : (
-                            <>
-                                <div className="grid gap-4 sm:grid-cols-2">
-                                    <Select
-                                        label="Tipo de atención"
-                                        value={encounterType}
-                                        onChange={(e) => setEncounterType(e.target.value as ClinicalEncounterType)}
-                                        options={HOSPITAL_ENCOUNTER_TYPES.map((t) => ({ value: t, label: ENCOUNTER_TYPE_LABELS[t] }))}
-                                    />
-                                </div>
-                                <Textarea
-                                    label="Motivo (opcional)"
-                                    value={reason}
-                                    onChange={(e) => setReason(e.target.value)}
-                                    rows={2}
-                                    maxLength={2000}
-                                />
-                            </>
+                        {identifying && (
+                            <AlertBanner
+                                tone="warning"
+                                title="Identificando una atención NN"
+                                action={
+                                    <Button size="sm" variant="secondary" onClick={() => setIdentifying(null)}>
+                                        Cancelar
+                                    </Button>
+                                }
+                            >
+                                Busca al paciente real y asígnalo a la atención{' '}
+                                <span className="font-mono">{shortTemporaryCode(identifying.temporaryPatientCode ?? '')}</span>. El código NN se
+                                conserva como historial.
+                            </AlertBanner>
                         )}
 
                         {canSearch && (
-                            <section aria-labelledby="identified-title" className="flex flex-col gap-3 border-t border-line-soft pt-4">
-                                <h3 id="identified-title" className="m-0 text-sm font-semibold text-ink">
-                                    Paciente identificado
+                            <section aria-labelledby="identified-title" className="flex flex-col gap-3">
+                                <h3 id="identified-title" className="m-0 flex items-center gap-2 text-sm font-semibold text-ink">
+                                    <StepNumber n={1} />
+                                    Buscar paciente
                                 </h3>
                                 <form onSubmit={runSearch} className="flex flex-col gap-3 sm:flex-row sm:items-end">
                                     <Select
@@ -208,13 +193,46 @@ export function ReceptionPage() {
                                         Buscar
                                     </Button>
                                 </form>
+                            </section>
+                        )}
 
+                        {!identifying && (
+                            <section aria-labelledby="encounter-data-title" className="flex flex-col gap-3 border-t border-line-soft pt-4">
+                                <h3 id="encounter-data-title" className="m-0 flex items-center gap-2 text-sm font-semibold text-ink">
+                                    <StepNumber n={canSearch ? 2 : 1} />
+                                    Datos de la atención
+                                </h3>
+                                <div className="grid gap-4 sm:grid-cols-[minmax(0,14rem)_1fr]">
+                                    <Select
+                                        label="Tipo de atención"
+                                        value={encounterType}
+                                        onChange={(e) => setEncounterType(e.target.value as ClinicalEncounterType)}
+                                        options={HOSPITAL_ENCOUNTER_TYPES.map((t) => ({ value: t, label: ENCOUNTER_TYPE_LABELS[t] }))}
+                                    />
+                                    <Textarea
+                                        label="Motivo (opcional)"
+                                        value={reason}
+                                        onChange={(e) => setReason(e.target.value)}
+                                        rows={2}
+                                        maxLength={2000}
+                                    />
+                                </div>
+                            </section>
+                        )}
+
+                        {canSearch && (
+                            <section aria-label="Resultados de la búsqueda" className="flex flex-col gap-3 border-t border-line-soft pt-4">
+                                {search.status === 'idle' && (
+                                    <p className="m-0 text-[13px] text-ink-muted">Los pacientes encontrados aparecen aquí.</p>
+                                )}
                                 {search.status === 'loading' && <LoadingSpinner label="Buscando…" />}
                                 {search.status === 'error' && <ErrorState variant="banner" title="La búsqueda falló." message={search.error} />}
                                 {search.status === 'success' &&
                                     (search.results.length === 0 ? (
                                         <EmptyState
-                                            title="Sin coincidencias"
+                                            icon={SearchX}
+                                            className="py-6"
+                                            title="No se encontraron pacientes con estos datos."
                                             description={
                                                 identifying
                                                     ? 'Verifica el dato o registra al paciente si es nuevo.'
@@ -287,12 +305,12 @@ export function ReceptionPage() {
                         )}
 
                         {!identifying && (
-                            <section aria-labelledby="nn-title" className="flex flex-col gap-2 border-t border-line-soft pt-4">
+                            <section aria-labelledby="nn-title" className="flex flex-col gap-2 rounded-lg border border-dashed border-warning-500/50 bg-warning-50/50 p-3">
                                 <h3 id="nn-title" className="m-0 text-sm font-semibold text-ink">
                                     Paciente no identificado (NN)
                                 </h3>
                                 <p className="m-0 text-[13px] text-ink-muted">
-                                    El backend asigna un código temporal NN. La identificación puede completarse después sin perder los registros.
+                                    Se asigna un código temporal NN. La identificación puede completarse después sin perder los registros.
                                 </p>
                                 <Button
                                     variant="secondary"
@@ -327,5 +345,13 @@ export function ReceptionPage() {
                 </div>
             </div>
         </div>
+    );
+}
+
+function StepNumber({ n }: { n: number }) {
+    return (
+        <span aria-hidden="true" className="flex h-5 w-5 items-center justify-center rounded-full bg-primary-600 text-[11px] font-bold text-white">
+            {n}
+        </span>
     );
 }
