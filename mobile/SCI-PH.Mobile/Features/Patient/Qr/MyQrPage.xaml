@@ -62,11 +62,26 @@
                 IsVisible="{Binding HasError}"
                 Style="{StaticResource PrimaryButtonStyle}" />
 
-            <Label
-                Text="El personal autorizado debe confirmar tu identidad. Mostrarlo en otro dispositivo sustituye este código. Necesitas conexión para generarlo."
-                FontSize="13"
-                TextColor="{StaticResource MutedText}"
-                HorizontalTextAlignment="Center" />
+            <!-- Para qué sirve, vigencia y privacidad, separados para leerlos de un vistazo -->
+            <Border Style="{StaticResource PatientCardStyle}">
+                <VerticalStackLayout Spacing="12">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Para qué sirve" FontAttributes="Bold" FontSize="14" TextColor="{StaticResource TitleText}" />
+                        <Label Text="Ayuda a identificarte en una atención. El personal autorizado debe confirmar tu identidad. Solo identifica: no da entrada a tu cuenta ni a la app."
+                               FontSize="13" TextColor="{StaticResource MutedText}" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Vigencia" FontAttributes="Bold" FontSize="14" TextColor="{StaticResource TitleText}" />
+                        <Label Text="El código vence y se renueva solo. Mostrarlo en otro dispositivo sustituye este código. Necesitas conexión para generarlo."
+                               FontSize="13" TextColor="{StaticResource MutedText}" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Privacidad" FontAttributes="Bold" FontSize="14" TextColor="{StaticResource TitleText}" />
+                        <Label Text="Muéstralo solo al personal de salud. No compartas capturas de pantalla de tu código."
+                               FontSize="13" TextColor="{StaticResource MutedText}" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
 
         </VerticalStackLayout>
 
