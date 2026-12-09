@@ -48,6 +48,17 @@ internal sealed class FakeDialogs : IAppDialogService
         Shown.Add((title, message));
         return Task.CompletedTask;
     }
+
+    /// <summary>Respuesta a las confirmaciones (por defecto, acepta).</summary>
+    public bool ConfirmResult { get; set; } = true;
+
+    public List<string> Confirmations { get; } = [];
+
+    public Task<bool> ConfirmAsync(string title, string message, string accept, string cancel)
+    {
+        Confirmations.Add(title);
+        return Task.FromResult(ConfirmResult);
+    }
 }
 
 /// <summary>Cuenta las llamadas de huella para comprobar que un flujo no la exige (y falla si se usa).</summary>

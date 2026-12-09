@@ -61,7 +61,10 @@ export function RequireAuth({ children }: RequireAuthProps) {
   if (status === 'unavailable') return <SessionUnavailable />;
   if (status === 'unauthenticated') {
     const reason = signOutReason === 'expired' ? 'expired' : undefined;
-    return <Navigate to="/login" replace state={{ from: location.pathname + location.search, reason }} />;
+    // Tras «Cerrar sesión» (aquí o en otra pestaña) puede entrar otra persona: no se recuerda la pantalla de la sesión
+    // anterior, para no llevar al siguiente usuario a una ruta ajena (p. ej. un 403). Expirada o enlace directo: sí.
+    const from = signOutReason === 'logout' ? undefined : location.pathname + location.search;
+    return <Navigate to="/login" replace state={{ from, reason }} />;
   }
   return children ? <>{children}</> : <Outlet />;
 }

@@ -4,6 +4,7 @@ using System.Net;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SCI_PH.Mobile.Common.Api;
+using SCI_PH.Mobile.Common.Dialogs;
 using SCI_PH.Mobile.Common.Navigation;
 using SCI_PH.Mobile.Common.ViewModels;
 using SCI_PH.Mobile.Features.Paramedic.Models.Dtos;
@@ -35,13 +36,17 @@ public partial class TransferViewModel : EmergencyWorkflowViewModel
     // Lecturas de la pantalla: solo la última, y solo de la emergencia que se está mostrando, cambia el estado.
     private int _loadGeneration;
 
-    public TransferViewModel(IParamedicApiService api, IParamedicCatalogService catalog, IAppNavigator navigator)
+    /// <param name="dialogs">Confirmación antes de cancelar el traslado; sin ella (pruebas antiguas) se cancela directamente.</param>
+    public TransferViewModel(IParamedicApiService api, IParamedicCatalogService catalog, IAppNavigator navigator, IAppDialogService? dialogs = null)
         : base(api, navigator)
     {
         _api = api;
         _catalog = catalog;
         _navigator = navigator;
+        _dialogs = dialogs;
     }
+
+    private readonly IAppDialogService? _dialogs;
 
 
     public ObservableCollection<TransferDestinationDto> Destinations { get; } = new();
@@ -205,6 +210,15 @@ public partial class TransferViewModel : EmergencyWorkflowViewModel
     [RelayCommand(CanExecute = nameof(CanCancel))]
     private async Task CancelAsync()
     {
+        if (_dialogs is not null && !await _dialogs.ConfirmAsync(
+                ParamedicMessages.TransferCancelConfirmTitle,
+                ParamedicMessages.TransferCancelConfirmMessage,
+                "Cancelar traslado",
+                "Volver"))
+        {
+            return;
+        }
+
         var cancelled = await RunTransferAsync(() => _api.CancelTransferAsync(EmergencyId, Transfer!.Id), ParamedicMessages.TransferStepFailed);
         if (cancelled?.Status == TransferStatus.Cancelled)
         {

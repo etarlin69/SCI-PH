@@ -18,6 +18,9 @@ public sealed partial record EmergencyIdentity(string Primary, string? Secondary
 
     public bool HasSecondary => !string.IsNullOrWhiteSpace(Secondary);
 
+    /// <summary>Paciente NN: la cabecera lo muestra como aviso destacado.</summary>
+    public bool IsUnidentified => !IsIdentified;
+
     public static EmergencyIdentity From(EmergencyDto emergency) =>
         From(emergency.TemporaryPatientCode, emergency.Patient is null ? null : emergency.Patient.DisplayName ?? string.Empty);
 

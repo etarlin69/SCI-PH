@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../auth';
+import { roleLabel, useAuth } from '../../auth';
 // Solo la bandera (no el adaptador mock), para no cargar datos simulados en el chunk principal.
 import { CLINICAL_API_IS_MOCK } from '../../features/clinical/api/mode';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
@@ -71,6 +71,7 @@ function LayoutInner() {
         <Header
           crumbs={crumbs}
           environmentLabel={environmentLabel}
+          actingAs={user.roles.map(roleLabel).join(', ') || undefined}
           onMenuClick={() => setMenuOpen(true)}
           menuOpen={menuOpen}
         />

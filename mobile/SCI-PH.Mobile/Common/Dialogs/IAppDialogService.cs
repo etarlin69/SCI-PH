@@ -4,4 +4,7 @@ namespace SCI_PH.Mobile.Common.Dialogs;
 public interface IAppDialogService
 {
     Task ShowAsync(string title, string message, string accept = "OK");
+
+    /// <summary>Pide confirmación antes de una acción destructiva; true si el usuario acepta.</summary>
+    Task<bool> ConfirmAsync(string title, string message, string accept, string cancel);
 }

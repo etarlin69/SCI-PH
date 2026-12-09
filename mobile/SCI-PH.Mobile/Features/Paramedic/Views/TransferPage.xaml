@@ -37,8 +37,12 @@
             </VerticalStackLayout>
 
             <!-- Recibida por el hospital: solo lectura, sin acciones de traslado -->
-            <Border Style="{StaticResource SciCard}" IsVisible="{Binding IsHandedOff}" AutomationId="TransferHandedOff">
-                <Label Text="{Binding HandedOffMessage}" TextColor="{StaticResource SciText}" FontSize="14" />
+            <Border Style="{StaticResource SciAlertSuccess}" IsVisible="{Binding IsHandedOff}" AutomationId="TransferHandedOff">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="✓ Entregado al hospital · solo lectura" TextColor="{StaticResource SciSuccess}"
+                           FontAttributes="Bold" FontSize="15" />
+                    <Label Text="{Binding HandedOffMessage}" TextColor="{StaticResource SciText}" FontSize="14" />
+                </VerticalStackLayout>
             </Border>
 
             <!-- Sin traslado: elegir destino y solicitar -->
@@ -82,8 +86,10 @@
             <!-- Traslado solicitado o en curso -->
             <Border Style="{StaticResource SciCard}" IsVisible="{Binding HasTransfer}">
                 <VerticalStackLayout Spacing="12">
-                    <Label Text="{Binding DestinationText}" Style="{StaticResource SciFieldLabel}" />
-                    <Label Text="{Binding StatusText}" TextColor="{StaticResource SciText}" FontSize="14" />
+                    <Label Text="{Binding DestinationText}" Style="{StaticResource SciFieldLabel}" FontSize="16" />
+                    <Border Style="{StaticResource SciAlertInfo}">
+                        <Label Text="{Binding StatusText}" TextColor="{StaticResource SciInfo}" FontAttributes="Bold" FontSize="14" />
+                    </Border>
 
                     <Button Text="Iniciar traslado"
                             Command="{Binding StartCommand}"
@@ -101,7 +107,7 @@
 
                     <Button Text="Cancelar traslado"
                             Command="{Binding CancelCommand}"
-                            Style="{StaticResource SciSecondaryButton}" />
+                            Style="{StaticResource SciDangerButton}" />
                 </VerticalStackLayout>
             </Border>
 

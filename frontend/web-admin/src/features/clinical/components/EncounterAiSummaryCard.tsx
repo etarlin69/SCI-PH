@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Info } from 'lucide-react';
-import { Button, Card, FormError } from '../../../components/shared';
+import { Info, ShieldCheck, Sparkles } from 'lucide-react';
+import { Badge, Button, Card, FormError } from '../../../components/shared';
 import { clinicalApi, describeError } from '../api';
 import type {
     ClinicalAiSourceType,
@@ -14,6 +14,13 @@ import type {
 import { endSentence } from '../../../utils/formatters';
 import { formatDateTimeUtc } from '../utils/clinicalLabels';
 import { SimulatedBadge } from './SimulatedBadge';
+
+const GUARDRAILS = [
+    'Solo usa los registros documentados en esta atención.',
+    'No diagnostica.',
+    'No prescribe ni recomienda tratamientos.',
+    'No modifica el expediente: nada se guarda.',
+];
 
 const SECTIONS: { key: keyof EncounterAiSummary['sections']; title: string }[] = [
     { key: 'course', title: 'Evolución' },
@@ -77,12 +84,25 @@ export function EncounterAiSummaryCard({ encounterId }: { encounterId: Guid }) {
     };
 
     return (
-        <Card title="Resumen asistido por IA" actions={<SimulatedBadge feature="aiSummary" />}>
+        <Card
+            title={
+                <span className="flex items-center gap-2">
+                    <Sparkles size={18} className="text-accent-600" aria-hidden="true" />
+                    Resumen asistido por IA
+                </span>
+            }
+            subtitle="Herramienta de apoyo: resume lo documentado en esta atención para la revisión del profesional."
+            actions={<SimulatedBadge feature="aiSummary" />}
+        >
             <div className="flex flex-col gap-4">
-                <p className="m-0 text-sm text-ink-muted">
-                    Resume los registros documentados de esta atención y señala puntos de la documentación a revisar. No diagnostica,
-                    no recomienda tratamientos y no modifica el expediente.
-                </p>
+                <ul aria-label="Límites del asistente" className="m-0 grid list-none gap-2 p-0 text-[13px] text-ink-2 sm:grid-cols-2">
+                    {GUARDRAILS.map((text) => (
+                        <li key={text} className="flex items-start gap-2">
+                            <ShieldCheck size={16} className="mt-px shrink-0 text-success-600" aria-hidden="true" />
+                            {text}
+                        </li>
+                    ))}
+                </ul>
                 <Button
                     onClick={() => void generate()}
                     loading={busy}
@@ -112,7 +132,10 @@ function SummaryView({ encounterId, summary }: { encounterId: Guid; summary: Enc
                 <span>Generado por IA · Requiere revisión profesional</span>
             </div>
 
-            <p className="m-0 whitespace-pre-wrap text-sm text-ink-2">{summary.summary}</p>
+            <div className="flex flex-col gap-1 rounded-lg bg-surface-subtle px-4 py-3">
+                <h3 className="m-0 text-xs font-semibold uppercase tracking-[0.06em] text-ink-muted">Resumen</h3>
+                <p className="m-0 whitespace-pre-wrap text-sm leading-relaxed text-ink">{summary.summary}</p>
+            </div>
 
             {sections.map(({ key, title }) => (
                 <SectionView key={key} encounterId={encounterId} title={title} section={summary.sections[key] as EncounterAiSection} />
@@ -151,6 +174,8 @@ function SummaryView({ encounterId, summary }: { encounterId: Guid; summary: Enc
                 generación. No se actualiza automáticamente.
                 {summary.truncated && ' La atención tiene más registros de los que admite el resumen: solo se incluyeron los más recientes.'}
             </p>
+
+            <TechnicalDetails summary={summary} />
         </section>
     );
 }
@@ -190,5 +215,29 @@ function Sources({ encounterId, sources }: { encounterId: Guid; sources: Encount
                 );
             })}
         </p>
+    );
+}
+
+/**
+ * Trazabilidad para revisión técnica: proveedor, modelo y versión de instrucciones tal como los devuelve el servidor.
+ * El proveedor simulado de desarrollo se marca como tal para no presentarlo como una llamada real a Azure.
+ */
+function TechnicalDetails({ summary }: { summary: EncounterAiSummary }) {
+    const simulated = /fake/i.test(summary.provider);
+    return (
+        <details className="rounded-lg border border-line-soft px-3 py-2 text-xs text-ink-muted">
+            <summary className="cursor-pointer font-medium text-ink-2">Detalles técnicos del resumen</summary>
+            <dl className="m-0 mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+                <dt>Proveedor</dt>
+                <dd className="m-0 flex flex-wrap items-center gap-2 font-mono text-ink-2">
+                    {summary.provider}
+                    {simulated && <Badge tone="warning">Proveedor simulado (demo)</Badge>}
+                </dd>
+                <dt>Modelo</dt>
+                <dd className="m-0 font-mono text-ink-2">{summary.model}</dd>
+                <dt>Versión de instrucciones</dt>
+                <dd className="m-0 font-mono text-ink-2">{summary.promptVersion}</dd>
+            </dl>
+        </details>
     );
 }

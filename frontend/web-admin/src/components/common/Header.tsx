@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Bell, ChevronRight, Menu } from 'lucide-react';
+import { ChevronRight, Menu, UserRound } from 'lucide-react';
 
 export interface Crumb {
   label: string;
@@ -9,13 +9,13 @@ export interface Crumb {
 export interface HeaderProps {
   crumbs: Crumb[];
   environmentLabel?: string;
-  unreadNotifications?: number;
-  onNotificationsClick?: () => void;
+  /** Rol(es) con los que actúa el usuario: responde «¿como quién estoy actuando?». */
+  actingAs?: string;
   onMenuClick: () => void;
   menuOpen: boolean;
 }
 
-export function Header({ crumbs, environmentLabel, unreadNotifications = 0, onNotificationsClick, onMenuClick, menuOpen }: HeaderProps) {
+export function Header({ crumbs, environmentLabel, actingAs, onMenuClick, menuOpen }: HeaderProps) {
   const current = crumbs[crumbs.length - 1];
   return (
     <header className="sticky top-0 z-popover flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line bg-white px-4 sm:h-16 sm:px-6 lg:px-8">
@@ -60,19 +60,16 @@ export function Header({ crumbs, environmentLabel, unreadNotifications = 0, onNo
             {environmentLabel}
           </span>
         )}
-        <button
-          type="button"
-          onClick={onNotificationsClick}
-          aria-label={unreadNotifications ? `Notificaciones (${unreadNotifications} sin leer)` : 'Notificaciones'}
-          className="relative flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-white text-ink-3 hover:bg-surface-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-600"
-        >
-          <Bell size={18} aria-hidden="true" />
-          {unreadNotifications > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger-600 px-1 text-[11px] font-semibold text-white">
-              {unreadNotifications}
-            </span>
-          )}
-        </button>
+        {actingAs && (
+          <span
+            className="inline-flex max-w-[14rem] items-center gap-1.5 truncate rounded-full border border-line bg-surface-subtle px-2.5 py-1 text-xs font-medium text-ink-2"
+            title={`Sesión activa como ${actingAs}`}
+          >
+            <UserRound size={14} className="shrink-0 text-ink-muted" aria-hidden="true" />
+            <span className="sr-only">Sesión activa como </span>
+            <span className="truncate">{actingAs}</span>
+          </span>
+        )}
       </div>
     </header>
   );

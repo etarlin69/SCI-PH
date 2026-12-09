@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { ADMIN_USER, NURSE_USER, createFakeBff, json, problem, session } from '../../test/fakeBff';
-import { AuthProvider } from '../AuthContext';
+import { AuthProvider, useAuth } from '../AuthContext';
 import { isSafeInternalPath, postLoginRoute, resolveHomeRoute } from '../modules';
 import { RequireAuth } from '../RequireAuth';
 import { RequirePermission } from '../RequirePermission';
@@ -23,7 +23,60 @@ function renderAt(path: string, startupRetryDelaysMs?: number[]) {
   );
 }
 
+/** Login de prueba que muestra a qué ruta volvería tras iniciar sesión. */
+function LoginProbe() {
+  const from = (useLocation().state as { from?: string } | null)?.from;
+  return <p>Login · volver a: {from ?? 'ninguna'}</p>;
+}
+
+function LogoutButton() {
+  const { logout } = useAuth();
+  return (
+    <button type="button" onClick={() => void logout()}>
+      Salir
+    </button>
+  );
+}
+
 describe('RequireAuth / RequirePermission', () => {
+  it('tras cerrar sesión no recuerda la pantalla anterior: el siguiente usuario no hereda esa ruta', async () => {
+    createFakeBff({
+      'POST /api/web/auth/refresh': () => json(200, session(ADMIN_USER, 'ok')),
+      'POST /api/web/auth/logout': () => new Response(null, { status: 204 }),
+    });
+    render(
+      <AuthProvider>
+        <MemoryRouter initialEntries={['/admin/usuarios']}>
+          <Routes>
+            <Route path="/login" element={<LoginProbe />} />
+            <Route element={<RequireAuth />}>
+              <Route path="/admin/usuarios" element={<LogoutButton />} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </AuthProvider>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Salir' }));
+    expect(await screen.findByText('Login · volver a: ninguna')).toBeInTheDocument();
+  });
+
+  it('sin sesión (enlace directo) sí recuerda la ruta pedida para volver tras iniciar sesión', async () => {
+    createFakeBff({ 'POST /api/web/auth/refresh': () => problem(401, 'Authentication failed.') });
+    render(
+      <AuthProvider>
+        <MemoryRouter initialEntries={['/admin/usuarios']}>
+          <Routes>
+            <Route path="/login" element={<LoginProbe />} />
+            <Route element={<RequireAuth />}>
+              <Route path="/admin/usuarios" element={<p>Lista</p>} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </AuthProvider>,
+    );
+    expect(await screen.findByText('Login · volver a: /admin/usuarios')).toBeInTheDocument();
+  });
+
   it('mientras se recupera la sesión muestra la carga, no el contenido protegido', async () => {
     let release!: (r: Response) => void;
     createFakeBff({ 'POST /api/web/auth/refresh': () => new Promise<Response>((r) => (release = r)) });

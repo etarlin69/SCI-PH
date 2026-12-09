@@ -1,3 +1,4 @@
+import { FileText, Upload } from 'lucide-react';
 import { useRef, useState, type FormEvent } from 'react';
 import { Permissions, useAuth } from '../../../auth';
 import { Button, Card, EmptyState, Select, useToast } from '../../../components/shared';
@@ -97,6 +98,10 @@ export function EncounterDocumentsCard({ encounter }: { encounter: ClinicalEncou
                     <ul className="m-0 flex list-none flex-col gap-2 p-0">
                         {list.map((d) => (
                             <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line-soft p-3">
+                                <span className="flex min-w-0 items-center gap-3">
+                                <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-600">
+                                    <FileText size={18} />
+                                </span>
                                 <span className="flex min-w-0 flex-col gap-0.5">
                                     <span className="truncate text-sm font-semibold text-ink" title={d.fileName}>
                                         {d.fileName}
@@ -105,6 +110,7 @@ export function EncounterDocumentsCard({ encounter }: { encounter: ClinicalEncou
                                         {DOCUMENT_TYPE_LABELS[d.type] ?? d.type} · {formatFileSize(d.sizeBytes)}
                                         {d.uploadedAtUtc && <> · {formatDateTimeUtc(d.uploadedAtUtc)}</>}
                                     </span>
+                                </span>
                                 </span>
                                 <Button
                                     size="sm"
@@ -134,8 +140,11 @@ export function EncounterDocumentsCard({ encounter }: { encounter: ClinicalEncou
                             placeholder="Selecciona…"
                             required
                         />
-                        <label className="flex flex-col gap-1 text-sm text-ink-2">
-                            <span className="font-medium">Archivo (PDF, PNG o JPEG; máx. 10 MB)</span>
+                        <label className="flex flex-col gap-1 rounded-lg border border-dashed border-line-strong bg-surface-subtle p-3 text-sm text-ink-2 focus-within:border-primary-600">
+                            <span className="flex items-center gap-1.5 font-medium">
+                                <Upload size={14} aria-hidden="true" />
+                                Archivo (PDF, PNG o JPEG; máx. 10 MB)
+                            </span>
                             <input
                                 ref={input}
                                 type="file"

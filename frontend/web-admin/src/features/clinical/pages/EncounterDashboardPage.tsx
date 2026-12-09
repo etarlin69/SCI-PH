@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Permissions, useAuth } from '../../../auth';
 import { Link, useParams } from 'react-router-dom';
-import { Badge, Button, Card, Checkbox, EmptyState, Input, Select, Textarea } from '../../../components/shared';
+import { Stethoscope } from 'lucide-react';
+import { Badge, Button, Card, Checkbox, EmptyState, Input, PageHeader, Select, Textarea } from '../../../components/shared';
 import { CLINICAL_API_IS_MOCK, clinicalApi } from '../api';
 import { ClinicSelector } from '../components/ClinicSelector';
 import { EncounterDocumentsCard } from '../components/EncounterDocumentsCard';
@@ -44,22 +45,64 @@ export function EncounterDashboardPage() {
                 const onRecorded = () => {
                     if (startsCare(encounter.status)) reloadEncounter();
                 };
+                const showResults = canRead && !CLINICAL_API_IS_MOCK;
+                const showTransfer = canRead && canReadTransfers;
+                const showDocuments = canRead && canReadDocuments && !CLINICAL_API_IS_MOCK;
+                const sections = [
+                    { id: 'enc-clinico', label: 'Diagnósticos y notas', show: true },
+                    { id: 'enc-procedimientos', label: 'Procedimientos', show: canRead },
+                    { id: 'enc-resultados', label: 'Resultados', show: showResults },
+                    { id: 'enc-traslado', label: 'Traslado', show: showTransfer },
+                    { id: 'enc-ia', label: 'Resumen IA', show: canRead },
+                    { id: 'enc-documentos', label: 'Documentos', show: showDocuments },
+                ].filter((section) => section.show);
                 return (
                     <>
-                        <div className="grid gap-5 xl:grid-cols-2">
+                        <nav aria-label="Ir a una sección del expediente" className="flex flex-wrap gap-2">
+                            {sections.map((section) => (
+                                <a
+                                    key={section.id}
+                                    href={`#${section.id}`}
+                                    className="rounded-full border border-line bg-white px-3 py-1 text-[13px] font-medium text-ink-2 no-underline hover:border-primary-300 hover:text-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+                                >
+                                    {section.label}
+                                </a>
+                            ))}
+                        </nav>
+                        <div id="enc-clinico" className="grid scroll-mt-20 gap-5 xl:grid-cols-2">
                             <DiagnosesCard encounter={encounter} onRecorded={onRecorded} />
                             <NotesCard encounter={encounter} onRecorded={onRecorded} />
                         </div>
                         {/* Lo que hizo la ambulancia, en la MISMA atención: solo lectura, mismo acceso que leer la atención. */}
-                        {canRead && <ProceduresCard encounter={encounter} />}
+                        {canRead && (
+                            <div id="enc-procedimientos" className="scroll-mt-20">
+                                <ProceduresCard encounter={encounter} />
+                            </div>
+                        )}
                         {/* Resultados (laboratorio, imagen…): leerlos es lectura clínica; cambiarlos, Results.Write. */}
-                        {canRead && !CLINICAL_API_IS_MOCK && <EncounterResultsCard encounter={encounter} />}
+                        {showResults && (
+                            <div id="enc-resultados" className="scroll-mt-20">
+                                <EncounterResultsCard encounter={encounter} />
+                            </div>
+                        )}
                         {/* Traslado saliente: leerlo requiere Transfers.Read; sus acciones, Transfers.Manage (dentro de la tarjeta). */}
-                        {canRead && canReadTransfers && <EncounterTransferCard encounter={encounter} onEncounterChanged={reloadEncounter} />}
+                        {showTransfer && (
+                            <div id="enc-traslado" className="scroll-mt-20">
+                                <EncounterTransferCard encounter={encounter} onEncounterChanged={reloadEncounter} />
+                            </div>
+                        )}
                         {/* Resumen asistido (ADR-013): mismo acceso que leer la atención; uno nuevo por atención. */}
-                        {canRead && <EncounterAiSummaryCard key={encounter.id} encounterId={encounter.id} />}
+                        {canRead && (
+                            <div id="enc-ia" className="scroll-mt-20">
+                                <EncounterAiSummaryCard key={encounter.id} encounterId={encounter.id} />
+                            </div>
+                        )}
                         {/* Documentos (Document Service + almacenamiento): leerlos requiere Documents.Read; no hay mock. */}
-                        {canRead && canReadDocuments && !CLINICAL_API_IS_MOCK && <EncounterDocumentsCard encounter={encounter} />}
+                        {showDocuments && (
+                            <div id="enc-documentos" className="scroll-mt-20">
+                                <EncounterDocumentsCard encounter={encounter} />
+                            </div>
+                        )}
                     </>
                 );
             }}
@@ -76,22 +119,24 @@ function EncounterList() {
 
     return (
         <div className="flex flex-col gap-5">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                    <h1 className="m-0 text-2xl font-bold text-ink">Atenciones</h1>
-                    <p className="m-0 mt-1 text-sm text-ink-muted">Atenciones abiertas en este hospital.</p>
-                </div>
-                <ClinicSelector />
-                {/* Solo con el permiso real de creación; nunca por rol. */}
-                {canCreate && (
-                    <Link
-                        to="/hospital/recepcion"
-                        className="rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white no-underline hover:bg-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
-                    >
-                        Nueva atención
-                    </Link>
-                )}
-            </div>
+            <PageHeader
+                title="Atenciones"
+                description="Atenciones abiertas en este hospital. Abre una para ver su expediente."
+                actions={
+                    <>
+                        <ClinicSelector />
+                        {/* Solo con el permiso real de creación; nunca por rol. */}
+                        {canCreate && (
+                            <Link
+                                to="/hospital/recepcion"
+                                className="inline-flex h-10 items-center rounded-lg bg-primary-600 px-4 text-sm font-semibold text-white no-underline hover:bg-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+                            >
+                                Nueva atención
+                            </Link>
+                        )}
+                    </>
+                }
+            />
             <Card padding="none">
                 <QueryView
                     state={state}
@@ -100,7 +145,7 @@ function EncounterList() {
                     isEmpty={(list) => list.length === 0}
                     empty={
                         <div className="p-4">
-                            <EmptyState title="No hay atenciones abiertas" description="Las atenciones se abren desde Recepción." />
+                            <EmptyState icon={Stethoscope} title="No hay atenciones abiertas" description="Las atenciones se abren desde Recepción o llegan con un traslado recibido." />
                         </div>
                     }
                 >
